@@ -121,7 +121,9 @@ TEST(YamlReaderTest, get_spy_configuration_endpoint_qos_mode)
     }
 
     {
-        Yaml yml = YAML::Load(R"(
+        Yaml yml =
+                YAML::Load(
+            R"(
             dds:
                 dds-profile: "participant_profile"
                 endpoint-qos-mode: xml-standalone
@@ -132,7 +134,9 @@ TEST(YamlReaderTest, get_spy_configuration_endpoint_qos_mode)
     }
 
     {
-        Yaml yml = YAML::Load(R"(
+        Yaml yml =
+                YAML::Load(
+            R"(
             dds:
                 dds-profile: "participant_profile"
                 endpoint-qos-mode: disabled
