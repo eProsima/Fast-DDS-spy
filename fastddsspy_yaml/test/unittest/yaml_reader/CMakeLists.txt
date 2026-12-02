@@ -60,6 +60,8 @@ set(TEST_LIST
         get_ddsspy_configuration_yaml_vs_commandline
         get_ddsspy_configuration_domain_override_from_commandline
         get_ddsspy_configuration_dds_only_no_specs
+        get_ddsspy_configuration_idl_types
+        get_ddsspy_configuration_idl_types_defaults
     )
 
 set(TEST_EXTRA_LIBRARIES

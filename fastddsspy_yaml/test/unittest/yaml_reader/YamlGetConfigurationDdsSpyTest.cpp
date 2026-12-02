@@ -15,6 +15,10 @@
 #include <cpp_utils/testing/gtest_aux.hpp>
 #include <gtest/gtest.h>
 
+#include <set>
+#include <string>
+#include <vector>
+
 #include <fastddsspy_yaml/CommandlineArgsSpy.hpp>
 #include <fastddsspy_yaml/YamlReaderConfiguration.hpp>
 
@@ -108,6 +112,62 @@ TEST(YamlGetConfigurationDdsSpyTest, get_ddsspy_configuration_dds_only_no_specs)
 
     ASSERT_EQ(configuration.dds_configuration->domain.domain_id, 3);
     ASSERT_EQ(configuration.n_threads, 12u); // untouched default, since specs was never read
+}
+
+/**
+ * Check the IDL types configuration.
+ *
+ * CASES:
+ *  Check that the IDL types paths, include paths and priority are read from the YAML.
+ */
+TEST(YamlGetConfigurationDdsSpyTest, get_ddsspy_configuration_idl_types)
+{
+    const char* yml_str =
+            R"(
+            dds:
+              idl-types-paths:
+                - "types/Second.idl"
+                - "types/First.idl"
+              idl-include-paths:
+                - "include/z"
+                - "include/a"
+              idl-types-priority: false
+        )";
+
+    Yaml yml = YAML::Load(yml_str);
+
+    spy::yaml::Configuration configuration(yml);
+
+    // The include paths keep their order, as it is the search order
+    const std::set<std::string> idl_types_paths{"types/First.idl", "types/Second.idl"};
+    const std::vector<std::string> idl_include_paths{"include/z", "include/a"};
+
+    ASSERT_EQ(configuration.dds_configuration->idl_types_paths, idl_types_paths);
+    ASSERT_EQ(configuration.dds_configuration->idl_include_paths, idl_include_paths);
+    ASSERT_FALSE(configuration.dds_configuration->idl_types_priority);
+}
+
+/**
+ * Check the default IDL types configuration.
+ *
+ * CASES:
+ *  Check that without IDL types tags no IDL types are loaded and the IDL types have priority.
+ */
+TEST(YamlGetConfigurationDdsSpyTest, get_ddsspy_configuration_idl_types_defaults)
+{
+    const char* yml_str =
+            R"(
+            dds:
+              domain: 0
+        )";
+
+    Yaml yml = YAML::Load(yml_str);
+
+    spy::yaml::Configuration configuration(yml);
+
+    ASSERT_TRUE(configuration.dds_configuration->idl_types_paths.empty());
+    ASSERT_TRUE(configuration.dds_configuration->idl_include_paths.empty());
+    ASSERT_TRUE(configuration.dds_configuration->idl_types_priority);
 }
 
 int main(

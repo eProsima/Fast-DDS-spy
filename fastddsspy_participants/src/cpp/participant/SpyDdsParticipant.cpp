@@ -61,7 +61,24 @@ SpyDdsParticipant::SpyDdsParticipantListener::SpyDdsParticipantListener(
         std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
         std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
         std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader)
-    : ddspipe::participants::DynTypesParticipant::DynTypesRtpsListener(conf, ddb, type_object_reader)
+    : SpyDdsParticipantListener(
+        conf,
+        ddb,
+        type_object_reader,
+        participants_reader,
+        endpoints_reader,
+        std::make_shared<const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>>())
+{
+}
+
+SpyDdsParticipant::SpyDdsParticipantListener::SpyDdsParticipantListener(
+        std::shared_ptr<ddspipe::participants::ParticipantConfiguration> conf,
+        std::shared_ptr<ddspipe::core::DiscoveryDatabase> ddb,
+        std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
+        std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
+        std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader,
+        std::shared_ptr<const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>> idl_types)
+    : ddspipe::participants::DynTypesParticipant::DynTypesRtpsListener(conf, ddb, type_object_reader, idl_types)
 {
     // Set the internal readers
     participants_reader_ = participants_reader;
@@ -111,7 +128,11 @@ void SpyDdsParticipant::SpyDdsParticipantListener::on_reader_discovery(
     ddspipe::participants::DynTypesParticipant::DynTypesRtpsListener::on_reader_discovery(participant, reason, info,
             should_be_ignored);
 
-    const std::string type_idl = detail::get_type_idl(info);
+    const auto configuration =
+            std::dynamic_pointer_cast<ddspipe::participants::SimpleParticipantConfiguration>(configuration_);
+
+    const std::string type_idl = detail::get_type_idl(info, *idl_types_,
+                    configuration && configuration->idl_types_priority);
     internal_notify_endpoint_discovered_(endpoint_info, type_idl);
 }
 
@@ -134,7 +155,11 @@ void SpyDdsParticipant::SpyDdsParticipantListener::on_writer_discovery(
     ddspipe::participants::DynTypesParticipant::DynTypesRtpsListener::on_writer_discovery(participant, reason, info,
             should_be_ignored);
 
-    const std::string type_idl = detail::get_type_idl(info);
+    const auto configuration =
+            std::dynamic_pointer_cast<ddspipe::participants::SimpleParticipantConfiguration>(configuration_);
+
+    const std::string type_idl = detail::get_type_idl(info, *idl_types_,
+                    configuration && configuration->idl_types_priority);
     internal_notify_endpoint_discovered_(endpoint_info, type_idl);
 }
 
@@ -167,7 +192,7 @@ std::unique_ptr<fastdds::rtps::RTPSParticipantListener> SpyDdsParticipant::creat
     // We pass the configuration_ and discovery_database_ attributes from this method to avoid accessing virtual
     // attributes in the constructor
     return std::make_unique<SpyDdsParticipantListener>(configuration_, discovery_database_, type_object_reader_,
-                   participants_reader_, endpoints_reader_);
+                   participants_reader_, endpoints_reader_, idl_types_);
 }
 
 } /* namespace participants */

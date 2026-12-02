@@ -14,6 +14,10 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+
 #include <fastdds/rtps/builtin/data/ParticipantBuiltinTopicData.hpp>
 #include <fastdds/rtps/builtin/data/PublicationBuiltinTopicData.hpp>
 #include <fastdds/rtps/builtin/data/SubscriptionBuiltinTopicData.hpp>
@@ -65,6 +69,15 @@ public:
                 std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
                 std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
                 std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader);
+
+        FASTDDSSPY_PARTICIPANTS_DllAPI
+        explicit SpyDdsParticipantListener(
+                std::shared_ptr<ddspipe::participants::ParticipantConfiguration> conf,
+                std::shared_ptr<ddspipe::core::DiscoveryDatabase> ddb,
+                std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
+                std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
+                std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader,
+                std::shared_ptr<const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>> idl_types);
 
         FASTDDSSPY_PARTICIPANTS_DllAPI
         void on_participant_discovery(

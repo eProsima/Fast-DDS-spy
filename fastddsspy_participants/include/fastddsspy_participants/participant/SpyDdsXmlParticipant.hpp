@@ -19,6 +19,10 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
+#include <string>
+
 #include <fastdds/rtps/builtin/data/ParticipantBuiltinTopicData.hpp>
 #include <fastdds/rtps/builtin/data/PublicationBuiltinTopicData.hpp>
 #include <fastdds/rtps/builtin/data/SubscriptionBuiltinTopicData.hpp>
@@ -105,6 +109,27 @@ public:
                 std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
                 std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
                 std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader);
+
+        /**
+         * @brief Constructor for SpyDdsXmlParticipantListener that resolves with the types loaded from IDL.
+         *
+         * Sets the internal readers for participants and endpoints.
+         *
+         * @param conf Shared pointer to the participant configuration.
+         * @param ddb Shared pointer to the discovery database.
+         * @param type_object_reader Shared pointer to the type object reader.
+         * @param participants_reader Shared pointer to the participants reader.
+         * @param endpoints_reader Shared pointer to the endpoints reader.
+         * @param idl_types Shared pointer to the types loaded from IDL.
+         */
+        FASTDDSSPY_PARTICIPANTS_DllAPI
+        explicit SpyDdsXmlParticipantListener(
+                std::shared_ptr<ddspipe::participants::SimpleParticipantConfiguration> conf,
+                std::shared_ptr<ddspipe::core::DiscoveryDatabase> ddb,
+                std::shared_ptr<ddspipe::participants::InternalReader> type_object_reader,
+                std::shared_ptr<ddspipe::participants::InternalReader> participants_reader,
+                std::shared_ptr<ddspipe::participants::InternalReader> endpoints_reader,
+                std::shared_ptr<const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>> idl_types);
 
         /**
          * @brief Callback for participant discovery events.
