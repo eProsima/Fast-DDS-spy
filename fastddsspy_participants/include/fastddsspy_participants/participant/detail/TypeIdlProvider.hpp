@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <map>
 #include <sstream>
 #include <string>
 
@@ -22,6 +23,7 @@
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 #include <fastdds/dds/xtypes/dynamic_types/DynamicTypeBuilder.hpp>
 #include <fastdds/dds/xtypes/dynamic_types/DynamicTypeBuilderFactory.hpp>
+#include <fastdds/dds/xtypes/type_representation/detail/dds_xtypes_typeobject.hpp>
 #include <fastdds/dds/xtypes/utils.hpp>
 
 #include <fastddsspy_participants/library/config.h>
@@ -33,11 +35,23 @@ namespace detail {
 
 template<typename EndpointDiscoveryInfo>
 static std::string get_type_idl(
-        const EndpointDiscoveryInfo& info)
+        const EndpointDiscoveryInfo& info,
+        const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>& idl_types = {},
+        bool idl_types_priority = true)
 {
     std::string type_idl {};
 
-    if (!info.type_information.assigned())
+    auto type_identifier = info.type_information.type_information.complete().typeid_with_size().type_id();
+
+    // Same criteria the DDS Pipe follows to resolve the type with the ones loaded from IDL
+    const auto idl_type = idl_types.find(info.type_name.to_string());
+
+    if (idl_type != idl_types.end() &&
+            (idl_types_priority || fastdds::dds::xtypes::EK_COMPLETE != type_identifier._d()))
+    {
+        type_identifier = idl_type->second;
+    }
+    else if (!info.type_information.assigned())
     {
         return type_idl;
     }
@@ -46,7 +60,7 @@ static std::string get_type_idl(
     if (eprosima::fastdds::dds::RETCODE_OK !=
             eprosima::fastdds::dds::DomainParticipantFactory::get_instance()->type_object_registry().get_type_object
             (
-                info.type_information.type_information.complete().typeid_with_size().type_id(),
+                type_identifier,
                 remote_type_object))
     {
         EPROSIMA_LOG_WARNING(FASTDDSSPY_DDS_PARTICIPANT,
