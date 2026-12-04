@@ -37,15 +37,6 @@ USAGE = ('python3 tests.py -e <path/to/fastddsspy-executable>'
          ' [-d]')
 
 
-def is_linux() -> bool:
-    """
-    @brief Check if the script is running in a Linux environment.
-
-    @return: True if the script is running in a Linux environment, False otherwise.
-    """
-    return os.name == 'posix'
-
-
 def executable_permission_value():
     """
     @brief Return the executable permission value depending on the operating system.
@@ -118,18 +109,13 @@ def get_config_path_spy(arguments_spy, exec_spy, config):
     @param config: Name of the configuration file.
     """
     index = arguments_spy.index('configuration')
-    if is_linux():
-        arguments_spy[index] = \
-            exec_spy.replace('fastddsspy_tool/fastddsspy',
-                             config)
-    else:
-        if 'Debug' in exec_spy:
-            build_type = 'Debug'
-        else:
-            build_type = 'Release'
-        arguments_spy[index] = \
-            exec_spy.replace('fastddsspy_tool/' + build_type + '/fastddsspy.exe',
-                             config)
+    # The executable is at <build>/fastddsspy_tool/fastddsspy[.exe], or one level deeper
+    # (<build>/fastddsspy_tool/<Config>/fastddsspy.exe) with multi-config generators
+    # such as Visual Studio.
+    tool_dir = os.path.dirname(os.path.abspath(exec_spy))
+    if os.path.basename(tool_dir) in ('Debug', 'Release', 'RelWithDebInfo', 'MinSizeRel'):
+        tool_dir = os.path.dirname(tool_dir)
+    arguments_spy[index] = os.path.join(os.path.dirname(tool_dir), config)
     return arguments_spy
 
 
