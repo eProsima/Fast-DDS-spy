@@ -110,7 +110,8 @@ def get_config_path_spy(arguments_spy, exec_spy, config):
     """
     index = arguments_spy.index('configuration')
     # The executable is at <build>/fastddsspy_tool/fastddsspy[.exe], or one level deeper
-    # (<build>/fastddsspy_tool/<Config>/fastddsspy.exe) with multi-config generators such as Visual Studio.
+    # (<build>/fastddsspy_tool/<Config>/fastddsspy.exe) with multi-config generators
+    # such as Visual Studio.
     tool_dir = os.path.dirname(os.path.abspath(exec_spy))
     if os.path.basename(tool_dir) in ('Debug', 'Release', 'RelWithDebInfo', 'MinSizeRel'):
         tool_dir = os.path.dirname(tool_dir)
